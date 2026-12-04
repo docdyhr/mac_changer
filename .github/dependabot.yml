@@ -1,7 +1,11 @@
+# T3 low-touch repo (docdyhr maintenance plan v2, 2026-12-04): security updates only.
+# open-pull-requests-limit: 0 turns version updates off per ecosystem; Dependabot
+# security updates (repo setting) keep opening PRs. Restore a limit to resume them.
 version: 2
 updates:
   - package-ecosystem: "pip"
     directory: "/"
+    open-pull-requests-limit: 0 # security updates only (T3)
     schedule:
       interval: "weekly"
       day: "monday"
@@ -10,6 +14,7 @@ updates:
         patterns: ["*"]
   - package-ecosystem: "github-actions"
     directory: "/"
+    open-pull-requests-limit: 0 # security updates only (T3)
     schedule:
       interval: "weekly"
       day: "monday"
