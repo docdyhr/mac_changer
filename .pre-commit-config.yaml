@@ -58,6 +58,7 @@ repos:
     hooks:
       - id: markdownlint
         files: \.(md|markdown)$
+        exclude: ^CLAUDE\.md$ # a bare @AGENTS.md import cannot satisfy MD041
         args: ["--fix"]
 
   - repo: https://github.com/PyCQA/doc8
