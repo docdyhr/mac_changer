@@ -43,14 +43,13 @@ python scripts/test_systems.py --system-info-only
   `mac_changer.os.geteuid`; new tests must too.
 - Call `subprocess` with argument lists, never `shell=True`, and validate the
   interface name and MAC with the existing regexes first. CI's bandit runs
-  with `--exit-zero`; only `release.yml` runs it plain.
+  with `--exit-zero` and never fails the build.
 - The Python floor is `requires-python = ">=3.12"` in `pyproject.toml`.
-  `setup.py` `python_requires` and the CI matrices in `ci.yml` and
-  `release.yml` must match it. Don't lower it to fit a test matrix.
-- `release.yml` fails when a `v*` tag differs from `mac_changer.__version__`.
-  Bump with `python scripts/bump_version.py patch --skip-git` (or `minor`,
-  `major`): it rewrites `mac_changer.py`, `pyproject.toml`, `setup.py` and
-  `CHANGELOG.md`, and without `--skip-git` it also commits and tags. Tags,
-  GitHub releases and PyPI publishing are the owner's.
+  `setup.py` `python_requires` and the CI matrix in `ci.yml` must
+  match it. Don't lower it to fit a test matrix.
+- Bump the version with `python scripts/bump_version.py patch --skip-git`
+  (or `minor`, `major`): it rewrites `mac_changer.py`, `pyproject.toml`,
+  `setup.py` and `CHANGELOG.md`, and without `--skip-git` it also commits
+  and tags. Tags, GitHub releases and PyPI publishing are the owner's.
 - `archive/` holds the superseded original script. black, flake8, bandit,
   coverage and pre-commit exclude it; don't edit it or import from it.
