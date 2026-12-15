@@ -433,8 +433,8 @@ class TestErrorClasses(unittest.TestCase):
         self.assertTrue(issubclass(mci.InterfaceError, mci.MACChangerError))
 
 
-class TestBackupExport(unittest.TestCase):
-    """Test scripts/backup_restore.py export against a temp backup dir."""
+class BackupTestBase(unittest.TestCase):
+    """Temp backup dir for scripts/backup_restore.py; no system commands."""
 
     BACKUP_NAME = "mac_backup_20261215_083000"
 
@@ -465,23 +465,36 @@ class TestBackupExport(unittest.TestCase):
         )
         self.export_file = Path(self.tmp.name) / "out" / "exported.json"
 
-    def _write_backup(self, path, backup_name, checksum=None):
-        """Write a one-interface backup; checksum=None writes a valid one."""
+    def _write_backup(
+        self, path, backup_name, checksum=None, timestamp="2026-12-15T08:30:00"
+    ):
+        """Write a one-interface backup.
+
+        checksum=None writes a valid one; timestamp=None omits the field.
+        """
         mac = "aa:bb:cc:dd:ee:ff"
+        data = {
+            "backup_name": backup_name,
+            "interfaces": {"en0": {"mac_address": mac}},
+            "checksums": {
+                "en0": checksum or self.manager.calculate_checksum(f"en0:{mac}")
+            },
+        }
+        if timestamp is not None:
+            data["timestamp"] = timestamp
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(
-            json.dumps(
-                {
-                    "backup_name": backup_name,
-                    "timestamp": "2026-12-15T08:30:00",
-                    "interfaces": {"en0": {"mac_address": mac}},
-                    "checksums": {
-                        "en0": checksum or self.manager.calculate_checksum(f"en0:{mac}")
-                    },
-                }
-            )
-        )
+        path.write_text(json.dumps(data))
         return path
+
+    def _write_damaged(self, name="damaged"):
+        """Write a file list_backups() reports as invalid (not JSON)."""
+        path = self.backup_dir / f"{name}.json"
+        path.write_text("{ not json")
+        return path
+
+
+class TestBackupExport(BackupTestBase):
+    """Test backup export."""
 
     def test_export_by_exact_name(self):
         """An exact backup name exports that backup's file."""
@@ -532,6 +545,60 @@ class TestBackupExport(unittest.TestCase):
         """load_backup keeps its unwrapped "Backup not found" error."""
         with self.assertRaisesRegex(self.MACBackupError, "^Backup not found: nope$"):
             self.manager.load_backup("nope")
+
+
+class TestBackupListing(BackupTestBase):
+    """Backups without a timestamp (damaged, or missing the field)."""
+
+    def test_list_backups_with_damaged_file(self):
+        """A damaged file is listed as invalid, after the dated backups."""
+        self._write_damaged()
+        backups = self.manager.list_backups()
+        self.assertEqual(
+            [(b["name"], b["valid"]) for b in backups],
+            [(self.BACKUP_NAME, True), ("damaged", False)],
+        )
+
+    def test_list_backups_newest_first_undated_last(self):
+        """Dated backups sort newest first; one without a timestamp sorts last."""
+        self._write_backup(
+            self.backup_dir / "older.json", "older", timestamp="2026-01-01T00:00:00"
+        )
+        self._write_backup(self.backup_dir / "undated.json", "undated", timestamp=None)
+        self.assertEqual(
+            [b["name"] for b in self.manager.list_backups()],
+            [self.BACKUP_NAME, "older", "undated"],
+        )
+
+    def test_load_backup_by_partial_name_with_damaged_file(self):
+        """A partial-name lookup still works next to a damaged file."""
+        self._write_damaged()
+        data = self.manager.load_backup("20261215")
+        self.assertEqual(data["backup_name"], self.BACKUP_NAME)
+
+    def test_create_backup_with_damaged_file(self):
+        """create_backup succeeds; its cleanup must not fail on a damaged file."""
+        self._write_damaged()
+        interfaces = {"en0": {"mac_address": "11:22:33:44:55:66", "type": "ethernet"}}
+        with (
+            patch.object(self.manager, "get_all_interfaces", return_value=interfaces),
+            patch.object(self.manager, "get_system_info", return_value={}),
+        ):
+            path = Path(self.manager.create_backup("new_backup"))
+        self.assertEqual(path, self.backup_dir / "new_backup.json")
+        self.assertTrue(path.exists())
+
+    def test_cleanup_over_max_removes_undated_first(self):
+        """Over max_backups, cleanup removes the undated backup, then the oldest."""
+        older = self._write_backup(
+            self.backup_dir / "older.json", "older", timestamp="2026-01-01T00:00:00"
+        )
+        damaged = self._write_damaged()
+        self.manager.config["max_backups"] = 2
+        self.manager.cleanup_old_backups()
+        self.assertFalse(damaged.exists())
+        self.assertTrue(older.exists())
+        self.assertTrue(self.backup_file.exists())
 
 
 if __name__ == "__main__":
