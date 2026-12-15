@@ -288,19 +288,21 @@ class MACBackupManager:
         backups.sort(key=lambda x: x.get("timestamp", ""), reverse=True)
         return backups
 
+    def _resolve_backup_file(self, backup_name: str) -> Path:
+        """Return the file for an exact or partial backup name."""
+        backup_file = self.backup_dir / f"{backup_name}.json"
+        if backup_file.exists():
+            return backup_file
+
+        # Try to find backup by partial name
+        matching_backups = [b for b in self.list_backups() if backup_name in b["name"]]
+        if matching_backups:
+            return Path(matching_backups[0]["path"])
+        raise MACBackupError(f"Backup not found: {backup_name}")
+
     def load_backup(self, backup_name: str) -> Dict:
         """Load a specific backup."""
-        backup_file = self.backup_dir / f"{backup_name}.json"
-
-        if not backup_file.exists():
-            # Try to find backup by partial name
-            matching_backups = [
-                b for b in self.list_backups() if backup_name in b["name"]
-            ]
-            if matching_backups:
-                backup_file = Path(matching_backups[0]["path"])
-            else:
-                raise MACBackupError(f"Backup not found: {backup_name}")
+        backup_file = self._resolve_backup_file(backup_name)
 
         try:
             with open(backup_file) as f:
@@ -530,14 +532,14 @@ class MACBackupManager:
     def export_backup(self, backup_name: str, export_path: str) -> bool:
         """Export backup to external location."""
         try:
-            self.load_backup(backup_name)
+            # Resolve once, then validate and copy that same file
+            backup_file = self._resolve_backup_file(backup_name)
+            self.load_backup(backup_file.stem)
             export_file = Path(export_path)
 
             # Ensure export directory exists
             export_file.parent.mkdir(parents=True, exist_ok=True)
 
-            # Copy backup file
-            backup_file = self.backup_dir / f"{backup_name}.json"
             shutil.copy2(backup_file, export_file)
 
             print(f"✅ Backup exported to: {export_file}")

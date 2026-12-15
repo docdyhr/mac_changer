@@ -8,10 +8,13 @@ Run with: python3 -m unittest test_improved.py -v
 """
 
 import argparse
+import json
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import call, patch
 
 # Add the current directory to path so we can import our module
@@ -428,6 +431,65 @@ class TestErrorClasses(unittest.TestCase):
         """Test that custom errors inherit from MACChangerError."""
         self.assertTrue(issubclass(mci.PermissionError, mci.MACChangerError))
         self.assertTrue(issubclass(mci.InterfaceError, mci.MACChangerError))
+
+
+class TestBackupExport(unittest.TestCase):
+    """Test scripts/backup_restore.py export against a temp backup dir."""
+
+    BACKUP_NAME = "mac_backup_20261215_083000"
+
+    def setUp(self):
+        """Write one valid backup into a temp dir; forbid system commands."""
+        scripts_dir = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "scripts"
+        )
+        sys.path.insert(0, scripts_dir)
+        self.addCleanup(sys.path.remove, scripts_dir)
+        import backup_restore
+
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+
+        guard = patch.object(
+            backup_restore.subprocess,
+            "run",
+            side_effect=AssertionError("backup export must not run commands"),
+        )
+        guard.start()
+        self.addCleanup(guard.stop)
+
+        self.backup_dir = Path(self.tmp.name) / "backups"
+        self.manager = backup_restore.MACBackupManager(backup_dir=self.backup_dir)
+        mac = "aa:bb:cc:dd:ee:ff"
+        self.backup_file = self.backup_dir / f"{self.BACKUP_NAME}.json"
+        self.backup_file.write_text(
+            json.dumps(
+                {
+                    "backup_name": self.BACKUP_NAME,
+                    "timestamp": "2026-12-15T08:30:00",
+                    "interfaces": {"en0": {"mac_address": mac}},
+                    "checksums": {"en0": self.manager.calculate_checksum(f"en0:{mac}")},
+                }
+            )
+        )
+        self.export_file = Path(self.tmp.name) / "out" / "exported.json"
+
+    def test_export_by_exact_name(self):
+        """An exact backup name exports that backup's file."""
+        self.assertTrue(
+            self.manager.export_backup(self.BACKUP_NAME, str(self.export_file))
+        )
+        self.assertEqual(self.export_file.read_bytes(), self.backup_file.read_bytes())
+
+    def test_export_by_partial_name(self):
+        """A partial name exports the backup that load_backup resolved."""
+        self.assertTrue(self.manager.export_backup("20261215", str(self.export_file)))
+        self.assertEqual(self.export_file.read_bytes(), self.backup_file.read_bytes())
+
+    def test_export_unknown_name_fails(self):
+        """An unknown name returns False and writes no export file."""
+        self.assertFalse(self.manager.export_backup("nope", str(self.export_file)))
+        self.assertFalse(self.export_file.exists())
 
 
 if __name__ == "__main__":
