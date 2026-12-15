@@ -17,10 +17,9 @@ import platform
 import re
 import subprocess
 import sys
-import time
-from pathlib import Path
-from typing import Dict, List, Optional, Tuple
 from datetime import datetime
+from pathlib import Path
+from typing import Dict, List, Tuple
 
 
 class SystemTester:
@@ -205,7 +204,9 @@ class SystemTester:
         elif sys.version_info >= (3, 12):
             self.log(f"Python {sys.version} is supported (optimal version)", "SUCCESS")
         else:
-            self.log(f"Python {sys.version} is supported (3.12+ recommended)", "SUCCESS")
+            self.log(
+                f"Python {sys.version} is supported (3.12+ recommended)", "SUCCESS"
+            )
 
         # Test required modules
         required_modules = [
@@ -340,9 +341,9 @@ class SystemTester:
                     "success": success,
                     "details": {
                         "version": getattr(mac_changer, "__version__", "unknown"),
-                        "interfaces_found": len(interfaces)
-                        if "interfaces" in locals()
-                        else 0,
+                        "interfaces_found": (
+                            len(interfaces) if "interfaces" in locals() else 0
+                        ),
                         "system_compatible": True,
                     },
                 }
@@ -466,7 +467,7 @@ class SystemTester:
                 returncode, stdout, stderr = self.run_command(cmd)
 
                 if returncode == 0:
-                    self.log(f"Command succeeded", "SUCCESS")
+                    self.log("Command succeeded", "SUCCESS")
                 else:
                     self.log(f"Command failed: {stderr}", "WARNING")
                     if "--dry-run" in cmd:
@@ -478,9 +479,9 @@ class SystemTester:
                     "success": success,
                     "details": {
                         "commands_tested": len(test_commands),
-                        "test_interface": test_interface
-                        if "test_interface" in locals()
-                        else None,
+                        "test_interface": (
+                            test_interface if "test_interface" in locals() else None
+                        ),
                     },
                 }
             )
@@ -526,7 +527,7 @@ class SystemTester:
             if not is_root:
                 try:
                     # This should work without root
-                    interfaces = mac_changer_instance.get_available_interfaces()
+                    mac_changer_instance.get_available_interfaces()
                     self.log("Interface discovery works without root", "SUCCESS")
                 except Exception as e:
                     self.log(f"Interface discovery failed without root: {e}", "WARNING")
@@ -579,7 +580,7 @@ class SystemTester:
                 failed += 1
 
         # Print summary
-        self.log(f"\n=== TEST SUMMARY ===", "INFO")
+        self.log("\n=== TEST SUMMARY ===", "INFO")
         self.log(f"Tests passed: {passed}", "SUCCESS")
         self.log(f"Tests failed: {failed}", "ERROR" if failed > 0 else "SUCCESS")
         self.log(f"Total tests: {passed + failed}", "INFO")

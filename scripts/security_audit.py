@@ -22,18 +22,13 @@ Usage:
 import argparse
 import ast
 import json
-import os
 import platform
 import re
 import subprocess
 import sys
-import time
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple, Any
-import hashlib
-import tempfile
-import shutil
+from typing import Any, Dict, List, Tuple
 
 
 class SecurityAuditError(Exception):
@@ -138,7 +133,7 @@ class SecurityAuditor:
                 continue
 
             try:
-                with open(file_path, "r", encoding="utf-8") as f:
+                with open(file_path, encoding="utf-8") as f:
                     content = f.read()
 
                 # Check each security pattern
@@ -295,11 +290,11 @@ class SecurityAuditor:
         """Check if the application requires root privileges."""
         # Look for privilege checking code
         try:
-            with open(self.project_root / "mac_changer.py", "r") as f:
+            with open(self.project_root / "mac_changer.py") as f:
                 content = f.read()
                 if "geteuid" in content or "check_permissions" in content:
                     return True
-        except:
+        except Exception:
             pass
         return False
 
@@ -459,7 +454,7 @@ class SecurityAuditor:
                 continue
 
             try:
-                with open(file_path, "r", encoding="utf-8") as f:
+                with open(file_path, encoding="utf-8") as f:
                     content = f.read()
 
                 # Parse AST to find subprocess calls
@@ -552,7 +547,7 @@ class SecurityAuditor:
                 continue
 
             try:
-                with open(file_path, "r", encoding="utf-8") as f:
+                with open(file_path, encoding="utf-8") as f:
                     content = f.read()
 
                 # Check for broad exception catching
@@ -612,7 +607,7 @@ class SecurityAuditor:
                 continue
 
             try:
-                with open(file_path, "r", encoding="utf-8") as f:
+                with open(file_path, encoding="utf-8") as f:
                     content = f.read()
 
                 # Check for file operations
