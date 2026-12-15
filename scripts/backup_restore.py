@@ -19,17 +19,16 @@ Usage:
 """
 
 import argparse
+import hashlib
 import json
-import os
 import platform
+import shutil
 import subprocess
 import sys
 import time
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
-import hashlib
-import shutil
 
 
 class MACBackupError(Exception):
@@ -63,7 +62,7 @@ class MACBackupManager:
         """Load configuration from file."""
         if self.config_file.exists():
             try:
-                with open(self.config_file, "r") as f:
+                with open(self.config_file) as f:
                     saved_config = json.load(f)
                     self.config.update(saved_config)
             except Exception as e:
@@ -254,7 +253,7 @@ class MACBackupManager:
                 continue
 
             try:
-                with open(backup_file, "r") as f:
+                with open(backup_file) as f:
                     backup_data = json.load(f)
 
                 backup_info = {
@@ -304,7 +303,7 @@ class MACBackupManager:
                 raise MACBackupError(f"Backup not found: {backup_name}")
 
         try:
-            with open(backup_file, "r") as f:
+            with open(backup_file) as f:
                 backup_data = json.load(f)
 
             # Verify backup integrity
@@ -414,7 +413,7 @@ class MACBackupManager:
                 failed_interfaces.append(interface_name)
 
         # Summary
-        print(f"\n📊 Restoration Summary:")
+        print("\n📊 Restoration Summary:")
         print(f"   Successfully restored: {success_count}")
         print(f"   Failed: {len(failed_interfaces)}")
 
@@ -531,7 +530,7 @@ class MACBackupManager:
     def export_backup(self, backup_name: str, export_path: str) -> bool:
         """Export backup to external location."""
         try:
-            backup_data = self.load_backup(backup_name)
+            self.load_backup(backup_name)
             export_file = Path(export_path)
 
             # Ensure export directory exists
@@ -556,7 +555,7 @@ class MACBackupManager:
                 raise MACBackupError(f"Import file not found: {import_path}")
 
             # Load and verify backup
-            with open(import_file, "r") as f:
+            with open(import_file) as f:
                 backup_data = json.load(f)
 
             if not self.verify_backup_integrity(backup_data):
@@ -610,14 +609,14 @@ Examples:
     )
 
     # List command
-    list_parser = subparsers.add_parser("list", help="List available backups")
+    subparsers.add_parser("list", help="List available backups")
 
     # Verify command
     verify_parser = subparsers.add_parser("verify", help="Verify backup integrity")
     verify_parser.add_argument("--name", type=str, required=True, help="Backup name")
 
     # Cleanup command
-    cleanup_parser = subparsers.add_parser("cleanup", help="Clean up old backups")
+    subparsers.add_parser("cleanup", help="Clean up old backups")
 
     # Export command
     export_parser = subparsers.add_parser("export", help="Export backup")

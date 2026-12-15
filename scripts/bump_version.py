@@ -14,10 +14,9 @@ import argparse
 import re
 import subprocess
 import sys
-from pathlib import Path
-from typing import Tuple, Optional
-import json
 from datetime import datetime
+from pathlib import Path
+from typing import Tuple
 
 
 class VersionBumper:
@@ -193,7 +192,7 @@ class VersionBumper:
         new_lines = lines[:insert_pos] + entry.split("\n") + lines[insert_pos:]
 
         changelog_file.write_text("\n".join(new_lines))
-        print(f"✅ Updated CHANGELOG.md")
+        print("✅ Updated CHANGELOG.md")
 
     def run_tests(self) -> bool:
         """Run tests to ensure version bump didn't break anything."""
