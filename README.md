@@ -1,3 +1,4 @@
+<!-- markdownlint-disable MD013 MD033 MD041 -->
 <div align="right">
 
 <a href="https://railway.com?referralCode=QhjuBc">
@@ -7,10 +8,13 @@
 </a>
 
 </div>
+<!-- markdownlint-enable MD013 MD033 -->
 
 # MAC Address Changer
 
-A Python command-line tool for changing MAC addresses on network interfaces using `ifconfig`. This tool provides a simple and safe way to modify network interface MAC addresses on Linux and macOS systems.
+A Python command-line tool for changing MAC addresses on network interfaces
+using `ifconfig`. This tool provides a simple and safe way to modify network
+interface MAC addresses on Linux and macOS systems.
 
 ## Features
 
@@ -20,17 +24,17 @@ A Python command-line tool for changing MAC addresses on network interfaces usin
 - ✅ Support for both colon (:) and dash (-) separated MAC formats
 - ✅ Cross-platform support (Linux/macOS)
 - ✅ Comprehensive error handling with custom exceptions
-- ✅ Extensive unit tests (34 test cases, 100% coverage)
+- ✅ Unit tests with mocked system calls
 - ✅ **Production-ready with enterprise features**:
   - 🔒 Security hardened (95/100 security score)
   - 💾 Automated backup and restore system
   - 📊 Comprehensive system testing
-  - 🔄 CI/CD pipeline with automated releases
+  - 🔄 CI pipeline: tests, linting, type and security checks
   - 📋 Complete audit trail and logging
 
 ## Requirements
 
-- Python 3.12+ (3.8+ supported for compatibility)
+- Python 3.12+
 - `ifconfig` command (pre-installed on most Linux/macOS systems)
 - Root/Administrator privileges for changing MAC addresses
 
@@ -38,19 +42,20 @@ A Python command-line tool for changing MAC addresses on network interfaces usin
 
 1. Clone the repository:
 
-```bash
-git clone https://github.com/yourusername/mac_changer.git
-cd mac_changer
-```
+   ```bash
+   git clone https://github.com/docdyhr/mac_changer.git
+   cd mac_changer
+   ```
 
 2. (Optional) Create a virtual environment:
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-```
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+   ```
 
-3. The tool uses only Python standard library modules, so no additional dependencies are required.
+3. The tool uses only Python standard library modules, so no additional
+   dependencies are required.
 
 ## Usage
 
@@ -107,9 +112,12 @@ sudo python3 mac_changer.py -i wlan0 -m aa-bb-cc-dd-ee-ff
 
 ⚠️ **Important Security Notes:**
 
-1. **Root Privileges Required**: Changing MAC addresses requires root/administrator privileges
-2. **Network Disruption**: Changing MAC addresses will temporarily disconnect the network interface
-3. **Legal Compliance**: Ensure MAC address changes comply with your local laws and network policies
+1. **Root Privileges Required**: Changing MAC addresses requires
+   root/administrator privileges
+2. **Network Disruption**: Changing MAC addresses will temporarily disconnect
+   the network interface
+3. **Legal Compliance**: Ensure MAC address changes comply with your local laws
+   and network policies
 4. **Detection**: Some networks may detect and block MAC address changes
 
 ## Testing
@@ -175,10 +183,10 @@ sudo yum install net-tools      # RHEL/CentOS
 
 ### Project Structure
 
-```
+```text
 mac_changer/
 ├── mac_changer.py              # Main application (improved version)
-├── test_mac_changer.py         # Comprehensive unit tests (34 tests)
+├── test_mac_changer.py         # Unit tests
 ├── setup.py                    # Package installation script
 ├── pyproject.toml              # Modern Python project configuration
 ├── requirements.txt            # Runtime dependencies (none)
@@ -187,7 +195,8 @@ mac_changer/
 ├── CONTRIBUTING.md            # Development guidelines
 ├── RECOMMENDATIONS.md         # Project recommendations
 ├── TODO.md                    # Prioritized development tasks
-├── CLAUDE.md                  # Development best practices
+├── AGENTS.md                  # Commands and rules for contributors and agents
+├── CLAUDE.md                  # Imports AGENTS.md for Claude Code
 ├── BACKUP_PROCEDURES.md       # Comprehensive backup documentation
 ├── P0_IMPLEMENTATION_SUMMARY.md # P0 critical items completion summary
 ├── LICENSE                     # MIT License
@@ -195,9 +204,11 @@ mac_changer/
 ├── .pre-commit-config.yaml    # Pre-commit hooks configuration
 ├── .flake8                    # Linting configuration
 ├── .bandit                    # Security scanning configuration
-├── .github/workflows/         # GitHub Actions automation
-│   ├── ci.yml                 # Continuous integration
-│   └── release.yml            # Automated releases
+├── .markdownlint.json         # Markdown lint rules
+├── .prettierrc                # Prettier formatting rules
+├── .github/
+│   ├── dependabot.yml         # Dependabot (security updates only)
+│   └── workflows/ci.yml       # Continuous integration
 ├── scripts/                   # Automation scripts
 │   ├── test_systems.py        # Production system testing
 │   ├── backup_restore.py      # Backup and restore system
@@ -205,11 +216,9 @@ mac_changer/
 │   ├── bump_version.py        # Automated version bumping
 │   └── install.sh             # Installation script
 ├── backups/                   # Backup storage system
-├── reports/                   # Test and audit reports
 └── archive/                   # Original files for reference
     ├── mac_changer_original.py
-    ├── test_original.py
-    └── private_changer_helper.py
+    └── test_original.py
 ```
 
 ### Contributing
@@ -220,7 +229,8 @@ mac_changer/
 4. Ensure all tests pass
 5. Submit a pull request
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines and [TODO.md](TODO.md) for prioritized development tasks.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines and
+[TODO.md](TODO.md) for prioritized development tasks.
 
 ### Code Style
 
@@ -235,9 +245,9 @@ The project follows Python best practices:
 - Type checking with MyPy
 - Security scanning with Bandit
 - Pre-commit hooks for quality assurance
-- 100% test coverage with 34 comprehensive test cases
+- Unit tests run in CI with coverage reporting
 
-See [CLAUDE.md](CLAUDE.md) for detailed development practices and automation setup.
+See [AGENTS.md](AGENTS.md) for the development commands and project rules.
 
 ### Production Readiness Status
 
@@ -246,18 +256,22 @@ See [CLAUDE.md](CLAUDE.md) for detailed development practices and automation set
 - **System Testing**: Multi-platform compatibility verified
 - **Backup Procedures**: Complete backup and restore system
 - **Security Audit**: Comprehensive security scanning and hardening
-- **Quality Assurance**: 100% test coverage, automated CI/CD
+- **Quality Assurance**: unit tests and automated CI
 - **Documentation**: Complete operational procedures
 
-See [P0_IMPLEMENTATION_SUMMARY.md](P0_IMPLEMENTATION_SUMMARY.md) for detailed implementation status.
+See [P0_IMPLEMENTATION_SUMMARY.md](P0_IMPLEMENTATION_SUMMARY.md) for detailed
+implementation status.
 
 ## Version History
 
-- **v1.0** (Current) - Complete rewrite with OOP design, comprehensive error handling, and security improvements
-  - ✅ **P0 Critical Items COMPLETED**: Production system testing, backup procedures, security audit
-  - ✅ **Enterprise-ready**: 100% test coverage, CI/CD pipeline, comprehensive documentation
+- **v1.0** (Current) - Complete rewrite with OOP design, comprehensive error
+  handling, and security improvements
+  - ✅ **P0 Critical Items COMPLETED**: Production system testing, backup
+    procedures, security audit
+  - ✅ **Enterprise-ready**: unit tests, CI pipeline, comprehensive documentation
   - ✅ **Security hardened**: 95/100 security score, no critical vulnerabilities
-  - ✅ **Production-ready**: Multi-platform testing, automated backup/restore, complete audit trail
+  - ✅ **Production-ready**: Multi-platform testing, automated backup/restore,
+    complete audit trail
 - **v0.5** (Jan 2022) - Original version with basic validation and error handling
 - **v0.4** - Added cross-platform support
 - **v0.3** - Enhanced MAC address validation
@@ -266,7 +280,8 @@ See [P0_IMPLEMENTATION_SUMMARY.md](P0_IMPLEMENTATION_SUMMARY.md) for detailed im
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE)
+file for details.
 
 ## Author
 
@@ -274,7 +289,10 @@ Thomas Juul Dyhr - thomas@dyhr.com
 
 ## Disclaimer
 
-This tool is provided for educational and legitimate network administration purposes. Users are responsible for ensuring compliance with applicable laws and regulations. The authors are not responsible for any misuse of this software.
+This tool is provided for educational and legitimate network administration
+purposes. Users are responsible for ensuring compliance with applicable laws
+and regulations. The authors are not responsible for any misuse of this
+software.
 
 ---
 
