@@ -594,11 +594,30 @@ class TestBackupListing(BackupTestBase):
             self.backup_dir / "older.json", "older", timestamp="2026-01-01T00:00:00"
         )
         damaged = self._write_damaged()
-        self.manager.config["max_backups"] = 2
+        self.manager.config["max_backups"] = 1
         self.manager.cleanup_old_backups()
         self.assertFalse(damaged.exists())
-        self.assertTrue(older.exists())
+        self.assertFalse(older.exists())
         self.assertTrue(self.backup_file.exists())
+
+    def test_list_backups_only_damaged_files(self):
+        """Damaged files alone (no dated backup) list without crashing."""
+        self.backup_file.unlink()
+        self._write_damaged("damaged_a")
+        self._write_damaged("damaged_b")
+        backups = self.manager.list_backups()
+        self.assertEqual(sorted(b["name"] for b in backups), ["damaged_a", "damaged_b"])
+        self.assertFalse(any(b["valid"] for b in backups))
+
+    def test_list_backups_non_string_timestamp_sorts_last(self):
+        """A hand-edited numeric timestamp counts as missing, not newest."""
+        self._write_backup(
+            self.backup_dir / "numeric.json", "numeric", timestamp=9999999999
+        )
+        self.assertEqual(
+            [b["name"] for b in self.manager.list_backups()],
+            [self.BACKUP_NAME, "numeric"],
+        )
 
 
 if __name__ == "__main__":

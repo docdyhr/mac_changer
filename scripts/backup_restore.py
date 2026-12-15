@@ -293,10 +293,12 @@ class MACBackupManager:
         """Sort key for a list_backups() entry; no timestamp sorts as oldest.
 
         Invalid entries and backups without the field carry
-        "timestamp": None, which cannot be compared with a str.
+        "timestamp": None, which cannot be compared with a str. A
+        hand-edited non-string value counts as missing too, so it never
+        outranks a real ISO timestamp.
         """
         timestamp = backup.get("timestamp")
-        return "" if timestamp is None else str(timestamp)
+        return timestamp if isinstance(timestamp, str) else ""
 
     def _resolve_backup_file(self, backup_name: str) -> Path:
         """Return the file for an exact or partial backup name."""
