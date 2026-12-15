@@ -285,8 +285,20 @@ class MACBackupManager:
                 backups.append(backup_info)
 
         # Sort by timestamp (newest first)
-        backups.sort(key=lambda x: x.get("timestamp", ""), reverse=True)
+        backups.sort(key=self._timestamp_sort_key, reverse=True)
         return backups
+
+    @staticmethod
+    def _timestamp_sort_key(backup: Dict) -> str:
+        """Sort key for a list_backups() entry; no timestamp sorts as oldest.
+
+        Invalid entries and backups without the field carry
+        "timestamp": None, which cannot be compared with a str. A
+        hand-edited non-string value counts as missing too, so it never
+        outranks a real ISO timestamp.
+        """
+        timestamp = backup.get("timestamp")
+        return timestamp if isinstance(timestamp, str) else ""
 
     def _resolve_backup_file(self, backup_name: str) -> Path:
         """Return the file for an exact or partial backup name."""
@@ -518,7 +530,7 @@ class MACBackupManager:
 
         # Also limit total number of backups
         if len(backups) > self.config["max_backups"]:
-            backups_to_remove = sorted(backups, key=lambda x: x.get("timestamp", ""))[
+            backups_to_remove = sorted(backups, key=self._timestamp_sort_key)[
                 : -self.config["max_backups"]
             ]
             for backup in backups_to_remove:
