@@ -302,8 +302,10 @@ class MACBackupManager:
 
     def load_backup(self, backup_name: str) -> Dict:
         """Load a specific backup."""
-        backup_file = self._resolve_backup_file(backup_name)
+        return self._load_backup_file(self._resolve_backup_file(backup_name))
 
+    def _load_backup_file(self, backup_file: Path) -> Dict:
+        """Load one backup file and verify its integrity."""
         try:
             with open(backup_file) as f:
                 backup_data = json.load(f)
@@ -534,7 +536,7 @@ class MACBackupManager:
         try:
             # Resolve once, then validate and copy that same file
             backup_file = self._resolve_backup_file(backup_name)
-            self.load_backup(backup_file.stem)
+            self._load_backup_file(backup_file)
             export_file = Path(export_path)
 
             # Ensure export directory exists
